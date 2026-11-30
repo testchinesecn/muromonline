@@ -70,8 +70,21 @@
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   }
 
+  function parseAmountVnd(raw) {
+    const digits = String(raw || "").replace(/\D+/g, "");
+    if (!digits) return 0;
+    const n = Number(digits);
+    return Number.isSafeInteger(n) ? n : 0;
+  }
+
+  function formatAmountDigits(digits) {
+    const clean = String(digits || "").replace(/^0+(?=\d)/, "");
+    if (!clean) return "";
+    return clean.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
   function updateCalculator() {
-    const vnd = Math.max(0, Number($("order-amount").value) || 0);
+    const vnd = parseAmountVnd($("order-amount").value);
     const dpct = dashboard?.profile?.diamondPercent || 250;
     const cpct = Number(dashboard?.profile?.commissionPercent ?? 10);
     const diamonds = Math.floor(vnd * dpct / 100000);
@@ -110,9 +123,8 @@
     $("kpi-avail-comm").textContent = formatVnd(s.availableCommissionVnd);
     $("kpi-paidout-sub").textContent = `Đã chi trả: ${formatVnd(s.totalPaidOutVnd)}`;
 
-    $("order-amount").min = dashboard.minOrderVnd;
-    $("order-amount").max = dashboard.maxOrderVnd;
-    $("order-amount").step = dashboard.stepVnd;
+    const curAmount = parseAmountVnd($("order-amount").value);
+    if (curAmount > 0) $("order-amount").value = formatAmountDigits(String(curAmount));
     updateCalculator();
     renderOrdersTable();
     renderPayoutsTable();
@@ -338,14 +350,29 @@
     });
 
     $("order-amount").addEventListener("input", () => {
-      const v = String($("order-amount").value);
+      const input = $("order-amount");
+      const raw = input.value;
+      const caret = input.selectionStart ?? raw.length;
+      const digitsBeforeCaret = raw.slice(0, caret).replace(/\D+/g, "").length;
+      const digits = raw.replace(/\D+/g, "").slice(0, 9);
+      const formatted = formatAmountDigits(digits);
+      if (input.value !== formatted) {
+        input.value = formatted;
+        let seen = 0, nextPos = formatted.length;
+        for (let i = 0; i < formatted.length; i++) {
+          if (seen === digitsBeforeCaret) { nextPos = i; break; }
+          if (/\d/.test(formatted[i])) seen++;
+        }
+        try { input.setSelectionRange(nextPos, nextPos); } catch {}
+      }
+      const v = String(parseAmountVnd(formatted));
       document.querySelectorAll("#quick-amounts button").forEach((b) => b.classList.toggle("active", b.dataset.vnd === v));
       updateCalculator();
     });
 
     document.querySelectorAll("#quick-amounts button").forEach((b) => {
       b.addEventListener("click", () => {
-        $("order-amount").value = b.dataset.vnd;
+        $("order-amount").value = formatAmountDigits(b.dataset.vnd);
         document.querySelectorAll("#quick-amounts button").forEach((x) => x.classList.toggle("active", x === b));
         updateCalculator();
       });
@@ -355,6 +382,15 @@
       e.preventDefault();
       const errEl = $("order-error");
       errEl.hidden = true;
+      const amountVnd = parseAmountVnd($("order-amount").value);
+      const minVnd = dashboard?.minOrderVnd ?? 10000;
+      const maxVnd = dashboard?.maxOrderVnd ?? 50000000;
+      const stepVnd = dashboard?.stepVnd ?? 1000;
+      if (amountVnd < minVnd || amountVnd > maxVnd || amountVnd % stepVnd !== 0) {
+        errEl.textContent = `Số tiền nạp phải từ ${formatVnd(minVnd)} đến ${formatVnd(maxVnd)} và là bội số của ${formatVnd(stepVnd)}.`;
+        errEl.hidden = false;
+        return;
+      }
       const btn = $("btn-create-order");
       btn.disabled = true;
       try {
@@ -362,7 +398,7 @@
           method: "POST",
           body: {
             characterName: $("order-char").value.trim(),
-            amountVnd: Number($("order-amount").value)
+            amountVnd
           }
         });
         showActiveOrder(order);

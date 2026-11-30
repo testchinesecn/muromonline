@@ -363,6 +363,32 @@ input:focus, select:focus {
   color: #fecaca;
 }
 
+.money-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.money-input-wrap input {
+  width: 100%;
+  padding-right: 68px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-unit {
+  position: absolute;
+  right: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+  letter-spacing: 0.06em;
+}
+
 .quick-amounts {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
