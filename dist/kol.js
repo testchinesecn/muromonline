@@ -75,12 +75,10 @@
     const dpct = dashboard?.profile?.diamondPercent || 250;
     const cpct = Number(dashboard?.profile?.commissionPercent ?? 10);
     const diamonds = Math.floor(vnd * dpct / 100000);
-    const tickets = Math.floor(diamonds / 10);
     const comm = Math.floor(vnd * cpct / 100);
     $("calc-dpct").textContent = dpct + "%";
     $("calc-cpct").textContent = cpct + "%";
     $("calc-diamonds").textContent = fmt.format(diamonds) + " Kim Cương";
-    $("calc-tickets").textContent = fmt.format(tickets) + " vé";
     $("calc-comm").textContent = "+" + formatVnd(comm);
   }
 
@@ -211,7 +209,7 @@
     }
 
     $("qr-char").textContent = order.characterName;
-    $("qr-diamonds").textContent = `${fmt.format(order.diamonds)} KC (+${fmt.format(order.giftTickets)} vé)`;
+    $("qr-diamonds").textContent = `${fmt.format(order.diamonds)} Kim Cương`;
     $("qr-comm").textContent = `+${formatVnd(order.commissionVnd)} (${order.commissionPercent}%)`;
     $("qr-bank").textContent = order.bank;
     $("qr-va").textContent = order.receiveVa;
