@@ -1,6 +1,5 @@
 (() => {
   const TOKEN_KEY = "murom_kol_token_v1";
-  const API_KEY = "murom_kol_api_override_v1";
   const fmt = new Intl.NumberFormat("vi-VN");
   const $ = (id) => document.getElementById(id);
 
@@ -11,9 +10,8 @@
   let timerHandle = null;
 
   function apiBase() {
-    const saved = (localStorage.getItem(API_KEY) || "").trim();
     const configured = (window.MUROM_KOL_CONFIG && window.MUROM_KOL_CONFIG.apiBaseUrl) || "";
-    return (saved || configured || window.location.origin).replace(/\/+$/, "");
+    return (configured || window.location.origin).replace(/\/+$/, "");
   }
 
   function showToast(msg) {
@@ -292,15 +290,12 @@
 
   // Event bindings
   document.addEventListener("DOMContentLoaded", () => {
-    $("api-base-input").value = apiBase();
+    try { localStorage.removeItem("murom_kol_api_override_v1"); } catch {}
 
     $("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errEl = $("login-error");
       errEl.hidden = true;
-      const customApi = ($("api-base-input").value || "").trim();
-      if (customApi) localStorage.setItem(API_KEY, customApi);
-      else localStorage.removeItem(API_KEY);
 
       const btn = $("btn-login");
       btn.disabled = true;
