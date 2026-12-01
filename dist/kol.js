@@ -87,7 +87,6 @@
     const cpct = Number(dashboard?.profile?.commissionPercent ?? 10);
     const diamonds = Math.floor(vnd * dpct / 100000);
     const comm = Math.floor(vnd * cpct / 100);
-    $("calc-dpct").textContent = dpct + "%";
     $("calc-cpct").textContent = cpct + "%";
     $("calc-diamonds").textContent = fmt.format(diamonds) + " Kim Cương";
     $("calc-comm").textContent = "+" + formatVnd(comm);
@@ -100,8 +99,8 @@
     $("header-kol-badge").textContent = p.displayName + " (" + p.commissionPercent + "%)";
     $("kol-greeting").textContent = p.displayName + " (@" + p.username + ")";
     $("kol-policy-line").textContent =
-      `Mốc ưu đãi khách nạp: ${p.diamondPercent}% Kim Cương (đơn từ ${formatVnd(dashboard.minOrderVnd)}) • Hoa hồng KOL: ${p.commissionPercent}% giá trị đơn.`;
-    $("rate-tag").textContent = `${p.diamondPercent}% KC • Tối thiểu ${formatVnd(dashboard.minOrderVnd)}`;
+      `Đơn nạp từ ${formatVnd(dashboard.minOrderVnd)} • Hoa hồng KOL: ${p.commissionPercent}% giá trị đơn thành công.`;
+    $("rate-tag").textContent = `Tối thiểu ${formatVnd(dashboard.minOrderVnd)}`;
 
     const sepayBadge = $("sepay-status-badge");
     if (dashboard.sePayReady) {
