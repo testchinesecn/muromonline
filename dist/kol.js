@@ -441,32 +441,6 @@
     $("filter-status").addEventListener("change", renderOrdersTable);
     $("filter-search").addEventListener("input", renderOrdersTable);
 
-    $("btn-open-pw").addEventListener("click", () => {
-      $("pw-error").hidden = true;
-      $("pw-ok").hidden = true;
-      $("pw-old").value = "";
-      $("pw-new").value = "";
-      $("pw-modal").hidden = false;
-    });
-    $("btn-close-pw").addEventListener("click", () => { $("pw-modal").hidden = true; });
-    $("pw-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      $("pw-error").hidden = true;
-      $("pw-ok").hidden = true;
-      try {
-        const res = await api("/auth/change-password", {
-          method: "POST",
-          body: { oldPassword: $("pw-old").value, newPassword: $("pw-new").value }
-        });
-        $("pw-ok").textContent = res.message;
-        $("pw-ok").hidden = false;
-        setTimeout(() => { $("pw-modal").hidden = true; clearSession(); }, 1400);
-      } catch (err) {
-        $("pw-error").textContent = err.message;
-        $("pw-error").hidden = false;
-      }
-    });
-
     if (token) {
       loadDashboard().catch(() => clearSession());
     }

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0f2d38">
   <title>Cổng KOL — Mũ Rơm Online</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="kol.css?v=20261201f">
-  <script src="kol-config.js?v=20261201f" defer></script>
-  <script src="kol.js?v=20261201f" defer></script>
+  <link rel="stylesheet" href="kol.css?v=20261201g">
+  <script src="kol-config.js?v=20261201g" defer></script>
+  <script src="kol.js?v=20261201g" defer></script>
 </head>
 <body>
 <header class="kol-header">
@@ -18,7 +18,6 @@
   </a>
   <div class="kol-header-actions" id="header-actions" hidden>
     <span class="kol-pill" id="header-kol-badge">KOL</span>
-    <button type="button" class="btn btn-ghost" id="btn-open-pw">Đổi mật khẩu</button>
     <button type="button" class="btn btn-danger-outline" id="btn-logout">Đăng xuất</button>
   </div>
 </header>
@@ -250,29 +249,6 @@
     </div>
   </section>
 </main>
-
-<!-- Modal đổi mật khẩu -->
-<div class="modal-backdrop" id="pw-modal" hidden>
-  <div class="card modal-card">
-    <div class="card-head">
-      <h2>Đổi mật khẩu tài khoản KOL</h2>
-      <button type="button" class="btn-mini" id="btn-close-pw">✕</button>
-    </div>
-    <form id="pw-form">
-      <label class="field">
-        <span>Mật khẩu hiện tại</span>
-        <input type="password" id="pw-old" required maxlength="72">
-      </label>
-      <label class="field">
-        <span>Mật khẩu mới (tối thiểu 6 ký tự)</span>
-        <input type="password" id="pw-new" required minlength="6" maxlength="72">
-      </label>
-      <div class="alert alert-error" id="pw-error" hidden></div>
-      <div class="alert alert-ok" id="pw-ok" hidden></div>
-      <button type="submit" class="btn btn-gold btn-block">Lưu mật khẩu mới</button>
-    </form>
-  </div>
-</div>
 
 <div class="toast" id="toast" hidden></div>
 </body>
