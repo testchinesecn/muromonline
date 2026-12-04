@@ -27,9 +27,55 @@ const crewInvite = $('#crew-invite-dialog');
 $('#crew-invite-later').addEventListener('click', () => crewInvite.close());
 $('#crew-invite-join').addEventListener('click', () => crewInvite.close());
 crewInvite.showModal();
-$$('[data-pending]').forEach(button => button.addEventListener('click', () => {
-  openInfo(`<span class="pending-emblem" aria-hidden="true">⚓</span><span class="eyebrow">${button.dataset.pending.toLocaleUpperCase('vi')}</span><h2>ĐANG CẬP NHẬT</h2><p>Thông tin sẽ được cập nhật sau. Thuyền trưởng hãy theo dõi Fanpage hoặc tham gia nhóm Zalo để nhận thông báo mới nhất từ Mũ Rơm Online.</p><a class="dialog-action" href="https://zalo.me/g/k8vgyeaxoqnq5viq6c0b" target="_blank" rel="noopener noreferrer">Tham gia nhóm Zalo ↗</a>`);
+function showPendingDialog(label) {
+  openInfo(`<span class="pending-emblem" aria-hidden="true">⚓</span><span class="eyebrow">${label.toLocaleUpperCase('vi')}</span><h2>ĐANG CẬP NHẬT</h2><p>Thông tin sẽ được cập nhật sau. Thuyền trưởng hãy theo dõi Fanpage hoặc tham gia nhóm Zalo để nhận thông báo mới nhất từ Mũ Rơm Online.</p><a class="dialog-action" href="https://zalo.me/g/k8vgyeaxoqnq5viq6c0b" target="_blank" rel="noopener noreferrer">Tham gia nhóm Zalo ↗</a>`);
+}
+$$('[data-pending]').forEach(button => button.addEventListener('click', () => showPendingDialog(button.dataset.pending)));
+
+function normalizeDownloadUrl(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  return /^https?:\/\/\S+$/i.test(trimmed) ? trimmed : '';
+}
+function applyDownloadLinks(config) {
+  const readyLabels = [];
+  $$('[data-download]').forEach(el => {
+    const key = el.dataset.download;
+    const url = normalizeDownloadUrl(config && config[key]);
+    if (url) {
+      el.href = url;
+      el.target = '_blank';
+      el.rel = 'noopener noreferrer';
+      el.dataset.ready = '1';
+      readyLabels.push(key.toUpperCase());
+    } else {
+      el.href = '#tai-game';
+      el.removeAttribute('target');
+      el.removeAttribute('rel');
+      delete el.dataset.ready;
+    }
+  });
+  const note = $('#download-note');
+  if (!note) return;
+  if (readyLabels.length > 0) {
+    const stamp = config && typeof config.updatedAt === 'string' && config.updatedAt.trim()
+      ? ` (cập nhật ${config.updatedAt.trim()})`
+      : '';
+    note.innerHTML = `<span class="status-dot" style="background:#2e9e5b"></span> Bản tải mới nhất đã sẵn sàng: <strong>${readyLabels.join(', ')}</strong>${stamp}.`;
+  } else {
+    note.innerHTML = '<span class="status-dot"></span> Link tải game sẽ được cập nhật sau.';
+  }
+}
+$$('[data-download]').forEach(el => el.addEventListener('click', event => {
+  const href = el.getAttribute('href') || '';
+  if (el.dataset.ready === '1' && /^https?:\/\//i.test(href)) return;
+  event.preventDefault();
+  showPendingDialog(el.dataset.label || 'Tải game');
 }));
+fetch(`downloads.json?v=${Date.now()}`, { cache: 'no-store' })
+  .then(r => (r.ok ? r.json() : null))
+  .then(data => { if (data) applyDownloadLinks(data); })
+  .catch(() => {});
 $$('[data-video]').forEach(button => button.addEventListener('click', () => {
   const frame = document.createElement('iframe');
   frame.src = 'https://www.youtube-nocookie.com/embed/Rq_TszukLhk?autoplay=1&rel=0';
